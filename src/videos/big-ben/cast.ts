@@ -475,10 +475,13 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
   const WORK = (i: number): Who => ({ i: 100 + i, o: BARE[i % 4], okey: `b${i % 4}` });
   const FOLK_W = (i: number): Who => ({ i: 200 + i, o: FOLK[i % 6], okey: `f${i % 6}` });
   if (id === 1) { // HOOK: golden tower, tourists gaze up at it, smiling
-    stand(cam, t, out, GUIDE, 2, 50.8, "grin");
-    stand(cam, t, out, FOLK_W(0), -2, 50, "smile");
-    stand(cam, t, out, FOLK_W(1), 5, 49.5, "grin");
-    stand(cam, t, out, { i: 3, o: KID, okey: "kid" }, -4.5, 51, "grin", 0.72);
+    // NOTE (test run 46821170281): the first cast stood at x -4..5, ~36 deg off the S1a lens axis — invisible.
+    // The 9:16 lens only spans ~15 deg half-width, so the hook crowd stands at x 11..16, z 48..49.5, on the
+    // sight line left of the quay stall, at the bottom of the frame with the tower rising behind them.
+    stand(cam, t, out, GUIDE, 14, 48.5, "grin");
+    stand(cam, t, out, FOLK_W(0), 11, 48, "smile");
+    stand(cam, t, out, FOLK_W(1), 16, 49, "grin");
+    stand(cam, t, out, { i: 3, o: KID, okey: "kid" }, 13, 49.5, "grin", 0.72);
   } else if (id === 2) { // KESALAHAN DUNIA: square crowd, puzzled — the guide shakes his head (stern)
     stand(cam, t, out, GUIDE, 2, 50, t >= 7.08 ? "shock" : "neutral");
     stand(cam, t, out, FOLK_W(2), -2.5, 51, "nervous");
