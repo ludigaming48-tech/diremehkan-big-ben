@@ -11,7 +11,7 @@ import {
   Outfit, Expr, FrontOpts, SideOpts,
 } from "./toon";
 import {
-  FPS, D0, FILES, ROW_GAP, COUNT, PARK, FIELD, GATE, SQUARE, SHOTS, SNAP, DROP0, DROP1, DROP_H, V3, front, marchPhase, stomp, deckY, dropW, dropU, shapeZ,
+  FPS, D0, FILES, ROW_GAP, COUNT, PARK, FIELD, GATE, SQUARE, SHOTS, SNAP, DROP0, DROP1, DROP_H, V3, BELFRY, CLOCK_PT, front, marchPhase, stomp, deckY, dropW, dropU, shapeZ,
   smooth, clamp01, BridgeState,
 } from "./story";
 import { LIGHTS } from "./lights";
@@ -460,128 +460,89 @@ const guardMarch = (cam: CamInfo, t: number, out: Stage, i: number, x: number, z
   blob(out, x, D0, z);
 };
 
-/** everything with a face in shot `id` at time t — Kentang Parmentier (10 scenes, STUDY-KENTANG.md §4).
- *  Times below are VO seconds from audio/words.json. */
+/** everything with a face in shot `id` at time t — Big Ben (10 scenes).
+ *  Times below are VO seconds from audio/words.json. The on-screen gentleman (PARMENTIER outfit:
+ *  blue jacket, glasses, white hair) is the narrator's stand-in — a Victorian gentleman, NEVER
+ *  labelled "Hall" anywhere: the name's origin is uncertain ("mungkin", STUDY.md §c). The stout
+ *  officer is the senior official ("pejabat tinggi") in shot 8, likewise unnamed. */
 export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
   const s = SHOTS[id - 1];
   LNAME = s.light;
   findSun(cam, SUN);
-  const P: Who = { i: 1, o: PARMENTIER, okey: "parm" };
-  const FARM: Who = { i: 2, o: FARMER, okey: "farm" };
-  const NOB: Who = { i: 3, o: NOBLE, okey: "noble" };
-  if (id === 1) { // HOOK: dusk field — Parmentier + farmer with potatoes, both smiling
-    stand(cam, t, out, P, 179, 70, "smile");
-    stand(cam, t, out, FARM, 181.6, 70.6, "grin");
-    out.fx.push({ key: "potato-held", cw: 300, ch: 300, draw: fxPotato, x: 182.4, y: D0 + 1.0, z: 70.6, w: 0.5, h: 0.5 });
-  } else if (id === 2) { // 1780-an: street, sunlit west side — Parmentier lifts a potato on "misi" (t ~10.9)
-    const lift = t >= 10.42;
-    stand(cam, t, out, P, -1.5, 50, lift ? "grin" : "neutral");
-    if (lift) out.fx.push({ key: "potato-lift", cw: 300, ch: 300, draw: fxPotato, x: -1.5, y: D0 + 2.15, z: 50, w: 0.4, h: 0.4 });
-    stand(cam, t, out, { i: 4, o: FOLK[1], okey: "f1" }, -3.5, 51.5, "neutral");
-    stand(cam, t, out, { i: 5, o: FOLK[4], okey: "f4" }, 1.2, 51.5, "neutral");
-    if (s.towns) townsfolkAt(cam, t, out);
-  } else if (id === 3) { // PENOLAKAN: folded-arm villagers, pig, green sick face, thrown potato + stars
-    if (t < 16.32) { // folded arms (stern stand) — "tidak ada yang mau"
-      stand(cam, t, out, { i: 10, o: FOLK[0], okey: "f0" }, -3.7, 50.6, "stern");
-      stand(cam, t, out, { i: 11, o: FOLK[2], okey: "f2" }, -1.1, 51.2, "stern");
-      stand(cam, t, out, { i: 12, o: FOLK[5], okey: "f5" }, 0.9, 50.6, "stern");
-      stand(cam, t, out, P, -2.7, 49.6, "neutral");
-    } else if (t < 17.32) { // pig eats potatoes
-      out.fx.push({ key: "pig", cw: 600, ch: 300, draw: fxPig, x: -1.5, y: D0 + 0.42, z: 49.8, w: 1.5, h: 0.75 });
-      blob(out, -1.5, D0, 49.8, 1.2, 0.9);
-      stand(cam, t, out, P, -3.7, 50.4, "neutral");
-    } else if (t < 19.74) { // green face, hand on belly — "bikin sakit"
-      const SICK: Who = { i: 13, o: { ...FOLK[1], skin: "#8fbf6a" }, okey: "sick" };
-      stand(cam, t, out, SICK, -1.5, 50.3, "pained");
-      stand(cam, t, out, { i: 14, o: FOLK[3], okey: "f3" }, -4.1, 51, "nervous");
-    } else { // thrown potato + stars — "dibagikan gratis, ditolak" (potato hits Parmentier ~19.9)
-      const hit = t >= 19.9 && t < 20.5;
-      stand(cam, t, out, P, -2.7, 49.6, hit ? "shock" : "dazed");
-      if (hit) {
-        out.fx.push({ key: "potato-throw", cw: 300, ch: 300, draw: fxPotato, x: -2.7, y: D0 + 2.0, z: 49.6, w: 0.36, h: 0.36 });
-        const u = q((t - 19.9) / 0.6, 30);
-        out.fx.push({ key: `stars${u}`, cw: 420, ch: 210, draw: (p) => fxStars(p, u), x: -2.7, y: D0 + 2.2, z: 49.6, w: 0.9, h: 0.45 });
-      }
-      stand(cam, t, out, { i: 15, o: FOLK[0], okey: "f0" }, 0.3, 50.8, "grin");
+  const GUIDE: Who = { i: 1, o: PARMENTIER, okey: "guide" };
+  const OFF: Who = { i: 2, o: OFFICER, okey: "off" };
+  const WORK = (i: number): Who => ({ i: 100 + i, o: BARE[i % 4], okey: `b${i % 4}` });
+  const FOLK_W = (i: number): Who => ({ i: 200 + i, o: FOLK[i % 6], okey: `f${i % 6}` });
+  if (id === 1) { // HOOK: golden tower, tourists gaze up at it, smiling
+    stand(cam, t, out, GUIDE, 2, 50.8, "grin");
+    stand(cam, t, out, FOLK_W(0), -2, 50, "smile");
+    stand(cam, t, out, FOLK_W(1), 5, 49.5, "grin");
+    stand(cam, t, out, { i: 3, o: KID, okey: "kid" }, -4.5, 51, "grin", 0.72);
+  } else if (id === 2) { // KESALAHAN DUNIA: square crowd, puzzled — the guide shakes his head (stern)
+    stand(cam, t, out, GUIDE, 2, 50, t >= 7.08 ? "shock" : "neutral");
+    stand(cam, t, out, FOLK_W(2), -2.5, 51, "nervous");
+    stand(cam, t, out, FOLK_W(3), 5.5, 50.5, "nervous");
+    stand(cam, t, out, FOLK_W(4), -5, 49.5, "stern");
+  } else if (id === 3) { // BUKAN MENARA: workers at the tower base point up at the belfry; gold burst on "14"
+    stand(cam, t, out, WORK(0), 18, 52.5, "neutral");
+    stand(cam, t, out, WORK(1), 21, 53.5, "neutral");
+    stand(cam, t, out, WORK(2), 27, 53, "neutral");
+    stand(cam, t, out, GUIDE, 16, 50, t >= 16.64 ? "grin" : "neutral");
+    if (t >= 16.64 && t < 17.3) { // "14" (ton) — the bell glints
+      const u = q((t - 16.64) / 0.66, 30);
+      out.fx.push({ key: `goldburst${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: BELFRY[0], y: BELFRY[1], z: BELFRY[2], w: 2.2, h: 2.2 });
     }
-    if (s.towns) townsfolkAt(cam, t, out);
-  } else if (id === 4) { // BANGSAWAN: golden garden feast — noblewoman slips a flower into her hair on "rambut" (t 24.1)
-    stand(cam, t, out, NOB, 160.5, 56, t >= 24.1 ? "smile_closed" : "neutral");
-    if (t >= 23.52) out.fx.push({ key: "flower", cw: 200, ch: 200, draw: flowerDraw, x: 160.5, y: D0 + 2.1, z: 56, w: 0.26, h: 0.26 });
-    stand(cam, t, out, { i: 16, o: FOLK[2], okey: "f2" }, 158.6, 55.2, "neutral");
-    stand(cam, t, out, { i: 17, o: FOLK[4], okey: "f4" }, 162.4, 55.4, "neutral");
-  } else if (id === 5) { // IDE LICIK: Parmentier chin + idea spark + sly smile on "licik" (t 25.94)
-    stand(cam, t, out, P, -1.5, 49.5, t >= 25.94 ? "grin" : "neutral");
-    if (t >= 25.62 && t < 26.4) {
-      const u = q((t - 25.62) / 0.78, 30);
-      out.fx.push({ key: `spark${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: -1.5, y: D0 + 2.5, z: 49.5, w: 0.8, h: 0.8 });
+  } else if (id === 4) { // ELIZABETH TOWER: the guide presents the tower, crowd smiles; "2012" is the big card
+    stand(cam, t, out, GUIDE, 6, 50, "grin");
+    stand(cam, t, out, FOLK_W(5), 2, 51, "smile");
+    stand(cam, t, out, FOLK_W(0), 9, 49.5, "smile");
+    stand(cam, t, out, { i: 3, o: KID, okey: "kid" }, 4, 52, "grin", 0.72);
+  } else if (id === 5) { // MENARA JAM: two onlookers + the guide look up at the clock face
+    stand(cam, t, out, GUIDE, 18, 49.5, "grin");
+    stand(cam, t, out, FOLK_W(1), 16, 50.5, "smile");
+    stand(cam, t, out, FOLK_W(2), 20, 51, "smile");
+  } else if (id === 6) { // RETAK #1: workers at the base; on "retak" (t 38.62) all shock + crack burst at the belfry
+    const cracked = t >= 38.62;
+    stand(cam, t, out, WORK(0), 18, 52.5, cracked ? "shock" : "neutral");
+    stand(cam, t, out, WORK(1), 21, 53.5, cracked ? "shock" : "neutral");
+    stand(cam, t, out, WORK(2), 27, 53, cracked ? "shock" : "neutral");
+    stand(cam, t, out, GUIDE, 16, 50, cracked ? "shock" : "neutral");
+    if (cracked && t < 39.4) {
+      const u = q((t - 38.62) / 0.78, 30);
+      out.fx.push({ key: `crackburst${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: BELFRY[0], y: BELFRY[1], z: BELFRY[2], w: 2.0, h: 2.0 });
+      creakFx(t, [[BELFRY[0], BELFRY[1], BELFRY[2]]], out, 1.4);
     }
-  } else if (id === 6) { // LADANG: Parmentier plants; guards march in on "tentara" (t 29.94), stomp "ketat" (33.08), gold "emas" (34.42)
-    stand(cam, t, out, P, 180, 71, "smile");
-    if (t >= 29.94) {
-      const gz = Math.min(68, 54 + (t - 29.94) * 4.5);
-      const arrived = gz >= 68;
-      for (let i = 0; i < 6; i++) {
-        const x = i % 2 ? 181.2 : 178.8, z = gz - Math.floor(i / 2) * 1.3;
-        if (arrived) stand(cam, t, out, { i: 300 + i, o: GUARD, okey: "guard" }, x, z, "stern");
-        else guardMarch(cam, t, out, i, x, z, "stern");
-      }
+  } else if (id === 7) { // DIAM 4 TAHUN: the silent tower at night — drowsy figures; relief on "diperbaiki" (t 46.76)
+    const fixed = t >= 46.76;
+    stand(cam, t, out, GUIDE, 4, 50, fixed ? "relief" : "dazed");
+    stand(cam, t, out, FOLK_W(3), 8, 51, fixed ? "smile" : "dazed");
+    stand(cam, t, out, FOLK_W(4), 0, 51.5, fixed ? "smile" : "dazed");
+  } else if (id === 8) { // ASAL NAMA: the senior official, crowd wondering (heads turn); "mungkin" CU (t 51.84)
+    const unsure = t >= 51.84;
+    stand(cam, t, out, OFF, 4, 49.5, unsure ? "nervous" : "stern");
+    stand(cam, t, out, GUIDE, 0, 50, "neutral");
+    stand(cam, t, out, FOLK_W(5), 7.5, 50.5, "nervous");
+    stand(cam, t, out, FOLK_W(1), -3, 51, "nervous");
+  } else if (id === 9) { // BERFOTO: a tourist photographs the tower — camera flash on "berfoto" (t 56.94-57.38)
+    stand(cam, t, out, { i: 3, o: KID, okey: "kid" }, 2, 50, "grin", 0.72);
+    stand(cam, t, out, FOLK_W(2), -1, 51, "laugh");
+    stand(cam, t, out, GUIDE, 5, 49.5, "smile");
+    if (t >= 56.94 && t < 57.38) {
+      const u = q((t - 56.94) / 0.44, 30);
+      out.fx.push({ key: `flash${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: 2, y: D0 + 1.8, z: 50, w: 1.1, h: 1.1 });
     }
-    if (t >= 34.42 && t < 35.04) { // golden potato glints on "emas" — held high above the guards so it reads
-      out.fx.push({ key: "potato-gold", cw: 300, ch: 300, draw: fxPotato, x: 181.5, y: D0 + 2.4, z: 70.5, w: 0.55, h: 0.55 });
-      const u = q((t - 34.42) / 0.62, 30);
-      out.fx.push({ key: `goldburst${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: 181.5, y: D0 + 2.4, z: 70.5, w: 0.8, h: 0.8 });
-    }
-  } else if (id === 7) { // BERBISIK: three close-ups — coin "mahal", lick "enak", crown "raja"
-    const w1: Who = { i: 20, o: FOLK[0], okey: "f0" }, w2: Who = { i: 21, o: FOLK[3], okey: "f3" }, w3: Who = { i: 22, o: FOLK[5], okey: "f5" };
-    stand(cam, t, out, w1, 178.5, 69.5, "grin");
-    stand(cam, t, out, w2, 181.5, 70.5, t >= 38.8 && t < 39.36 ? "lick" : "grin");
-    stand(cam, t, out, w3, 184.5, 69.5, "grin");
-    // coin floats above W2 (the villager on screen during "mahal", S7b frames W2), crown above W3 (S7c frames W3)
-    if (t >= 38.04 && t < 38.66) out.fx.push({ key: "coin", cw: 300, ch: 300, draw: fxCoin, x: 180.9, y: D0 + 2.3, z: 69.6, w: 0.28, h: 0.28 });
-    if (t >= 39.46 && t < 40.2) out.fx.push({ key: "crown", cw: 400, ch: 300, draw: fxCrown, x: 183.9, y: D0 + 2.35, z: 68.6, w: 0.38, h: 0.29 });
-  } else if (id === 8) { // MALAM: guards yawn + leave (41.18-44.33, slow stroll so they stay in the S8a frame), child + cookie jar (44.33-47.33), sneaking/digging/sacks (48.06-53.1)
-    if (t < 44.33) {
-      const gz = t < 41.18 ? 68 : Math.max(58, 68 - (t - 41.18) * 3.5);
-      for (let i = 0; i < 2; i++) {
-        const x = i ? 182 : 178, z = gz - i * 1.3;
-        if (t < 41.18) stand(cam, t, out, { i: 300 + i, o: GUARD, okey: "guard" }, x, z, "dazed");
-        else {
-          const ph = q(((t * 1.4 + i * 0.13) % 1), 120);
-          const view = viewOf(cam, x, z, 0, -1);
-          out.places.push(person(cam, { i: 300 + i, o: GUARD, okey: "guard" }, x, D0, z, view,
-            { mode: "stroll", phase: ph, expr: "dazed", blink: lidAt(t, 300 + i) }, { mode: "march", phase: ph, expr: "dazed", stomp: 0.5, stride: view.fs }));
-          blob(out, x, D0, z);
-        }
-      }
-    } else if (t < 47.33) { // child reaches for the cookie jar on the cupboard under the apothecary sign (child on the camera side of the cupboard)
-      stand(cam, t, out, { i: 23, o: KID, okey: "kid" }, -4.6, 52.2, "grin", 0.72);
-      out.fx.push({ key: "jar", cw: 300, ch: 300, draw: jarDraw, x: -4.6, y: D0 + 1.6, z: 51.5, w: 0.42, h: 0.42 });
-    } else { // villagers sneak in, dig, carry sacks, plant in their own gardens
-      for (let i = 0; i < 4; i++) {
-        const x = 154 + (t - 48.06) * 2.2 + i * 1.6, z = 62 + i * 2.4;
-        const ph = q(((t * 1.2 + i * 0.21) % 1), 120);
-        const view = viewOf(cam, Math.min(x, 178 + i), z, 1, 0.3);
-        const xx = Math.min(x, 176 + i * 1.8);
-        out.places.push(person(cam, { i: 40 + i, o: FOLK[i % 6], okey: `f${i % 6}` }, xx, D0, z, view,
-          { mode: "stroll", phase: ph, expr: "nervous", blink: lidAt(t, 40 + i) }, { mode: "march", phase: ph, expr: "nervous", stomp: 0.5, stride: view.fs }));
-        blob(out, xx, D0, z);
-        if (t >= 51.02 && t < 52.22) out.fx.push({ key: `sack${i}`, cw: 300, ch: 300, draw: fxSack, x: xx + 0.45, y: D0 + 1.0, z, w: 0.42, h: 0.42 });
-      }
-      if (t >= 50.2 && t < 50.88) { // digging puffs (where the villagers are digging)
-        const u = q((t - 50.2) / 0.68, 30);
-        out.fx.push({ key: `dig${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: 166, y: D0 + 0.4, z: 65, w: 0.7, h: 0.7 });
+  } else if (id === 10) { // TWIST: golden finale — everyone looks up laughing; rings spread from the belfry on "suara"
+    stand(cam, t, out, GUIDE, 2, 50, "laugh");
+    stand(cam, t, out, FOLK_W(0), -2, 51, "laugh");
+    stand(cam, t, out, FOLK_W(1), 6, 50, "smile");
+    stand(cam, t, out, { i: 3, o: KID, okey: "kid" }, 4, 52, "laugh", 0.72);
+    for (const [t0, w] of [[61.52, 7], [62.3, 9]] as const) {
+      if (t >= t0 && t < t0 + 1.1) {
+        const u = q((t - t0) / 1.1, 30);
+        out.fx.push({ key: `ring${w}${u}`, cw: 600, ch: 600, draw: (p) => fxRing(p, u), x: BELFRY[0], y: BELFRY[1], z: BELFRY[2], w, h: w });
       }
     }
-  } else if (id === 9) { // PAGI: guard panics at the gate (53.36-55.0), Parmentier smiles (56.3+)
-    stand(cam, t, out, { i: 300, o: GUARD, okey: "guard" }, 152.5, 47.5, t < 56.3 ? "shock" : "nervous");
-    if (t >= 56.3) stand(cam, t, out, P, 176, 66, "smile_closed");
-  } else if (id === 10) { // TWIST: Parmentier laughs, villagers smile among the sprouted gardens
-    stand(cam, t, out, P, 178, 70, "laugh");
-    stand(cam, t, out, FARM, 181.5, 70.5, "laugh");
-    stand(cam, t, out, { i: 30, o: FOLK[1], okey: "f1" }, 175, 68, "smile");
-    stand(cam, t, out, { i: 31, o: FOLK[4], okey: "f4" }, 184, 68.5, "smile");
   }
   return out;
 };

@@ -227,7 +227,7 @@ export class World {
     buildTown(R, kit, sightLines());
 
     // ---- potato field east of town (Kentang Parmentier): furrow strips + potato bushes in rows,
-    // cypress row behind, PARIS sign at the gate; garden patch for the nobles' feast; sprouts near the
+    // cypress row behind, LONDON sign at the gate; garden patch by the lawn; sprouts near the
     // square houses (visible only in shot 10, the twist). Bushes hide in shot 9 (the field is looted empty).
     const fb = new Batch();
     // plowed soil with real clod/ridge texture (furrowHD: #bb935f crowns, #3b2d27 grooves) — was flat #6b4a2f
@@ -328,22 +328,22 @@ export class World {
       if (!o) continue;
       o.position.set(x, D0, z); o.visible = false; this.sprouts.push(o); R.add(o);
     }
-    // PARIS sign at the field gate (faces west, toward town)
-    const parisTex = ctex("parisSign", 700, 300, (g) => {
+    // LONDON sign at the field gate (faces west, toward town) — Big Ben, not Paris
+    const londonTex = ctex("londonSign", 700, 300, (g) => {
       g.fillStyle = "#8a5a3a"; g.fillRect(0, 0, 700, 300);
       g.fillStyle = "#f6ecd2"; g.fillRect(14, 14, 672, 272);
-      g.fillStyle = "#2e2a36"; g.font = "bold 150px serif"; g.textAlign = "center"; g.textBaseline = "middle";
-      g.fillText("PARIS", 350, 158);
+      g.fillStyle = "#2e2a36"; g.font = "bold 130px serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText("LONDON", 350, 158);
     });
-    const parisBoard = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.73),
-      new THREE.MeshBasicMaterial({ map: parisTex, color: 0xe6e6e6 }));
-    parisBoard.layers.set(NOINK);
-    parisBoard.position.set(GATE[0], D0 + 1.9, GATE[2]); parisBoard.rotation.y = -Math.PI / 2;
-    const parisBack = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.79, 1.76), M.wood);
-    parisBack.position.set(GATE[0] + 0.04, D0 + 1.9, GATE[2]);
-    const parisPost = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.3, 0.12), M.wood);
-    parisPost.position.set(GATE[0], D0 + 1.15, GATE[2]);
-    R.add(parisBoard, parisBack, parisPost);
+    const londonBoard = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.73),
+      new THREE.MeshBasicMaterial({ map: londonTex, color: 0xe6e6e6 }));
+    londonBoard.layers.set(NOINK);
+    londonBoard.position.set(GATE[0], D0 + 1.9, GATE[2]); londonBoard.rotation.y = -Math.PI / 2;
+    const londonBack = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.79, 1.76), M.wood);
+    londonBack.position.set(GATE[0] + 0.04, D0 + 1.9, GATE[2]);
+    const londonPost = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.3, 0.12), M.wood);
+    londonPost.position.set(GATE[0], D0 + 1.15, GATE[2]);
+    R.add(londonBoard, londonBack, londonPost);
     // apothecary (mortar) sign in the square, on posts at the street side (faces -z, toward street cameras)
     const apothBoard = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.04),
       new THREE.MeshBasicMaterial({ map: ctex("apothecary", 700, 520, (g) => fxApothecary(new Pen(g))), alphaTest: 0.5, color: 0xe6e6e6 }));
@@ -544,9 +544,10 @@ export class World {
     // ---- bridge ----
     this.poseBridge(b, t, tau, id);
     this.sign.visible = id >= 14;
-    // potato field: bushes vanish in shot 9 (looted empty), sprouts appear only in shot 10 (the twist)
-    for (const o of this.fieldBushes) o.visible = id !== 9;
-    for (const o of this.sprouts) o.visible = id === 10;
+    // embankment lawn: the bushes stay in every shot (nothing is looted in this film);
+    // the sprouts never appear — the twist here is a sound (Big Ben), not sprouting gardens
+    for (const o of this.fieldBushes) o.visible = true;
+    for (const o of this.sprouts) o.visible = false;
     for (const sm of this.smoke) {
       const u = (t * 0.11 + sm.k) % 1, sz = 3 + u * 9;
       sm.m.position.set(sm.top[0] - u * 18, sm.top[1] + u * 13 + u * u * 4, sm.top[2] + u * 3);
@@ -556,14 +557,8 @@ export class World {
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
     const st = stage(id, t, b, { pos: cam.position, right });
-    if (id === 8) {
-      snapFx(tau, BOLT, st); splashFx(tau, st);
-      if (tau > 33.1 && tau < SNAP) creakFx(t, [[BOLT[0] + 0.3, BOLT[1] + 0.14, BOLT[2] - 0.12], [BOLT[0] - 0.32, BOLT[1] + 0.08, BOLT[2] - 0.12]], st, 0.3);
-    }
-    if (id === 7 && t > 28.9) {
-      const F = front(tau);
-      creakFx(t, [3, 5.5, 8].map((dz) => [-2.7, chainY(F + dz, b) + 0.35, F + dz] as V3), st);
-    }
+    // (no bridge-collapse FX in this film: the bridge stands intact as Westminster Bridge;
+    // the crack bursts live in cast.ts stage() at the belfry, on "retak" / "retak lagi")
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     const tint = s.light === "golden" ? "#ffcf9e" : "#ffffff";
     let ai = 0;

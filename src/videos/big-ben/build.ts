@@ -619,20 +619,43 @@ export const buildTown = (root: THREE.Object3D, kit: Kit, rays: Ray[] = []) => {
       }
     }
   }
-  // church on the far bank: nave, tower, spire, clock
+  // church on the far bank (Westminster Abbey) + the ELIZABETH TOWER beside it: the tower shaft is raised
+  // from the old 19 m church tower to ~31 m, with four 3.4 m clock faces at D0+21.5, an open belfry holding
+  // the Great Bell (bronze, with its crack — the real bell still bears it) at D0+28, and the spire to D0+41.
+  // Scale note: the real tower is 96 m; ~43 m here so it fits a 1080x1920 frame from the square.
   const ch = lam("chapel", () => ({ map: chapelTex() })), st = lam("towerstone", () => ({ map: stoneHD("tstoneHD") })); // 2048 canvas at its own repeat 0.5 (paint.ts)
   b.add(boxGeo(V(18.5, D0, 57), V(29.5, D0 + 9, 80), 6), ch);
   const sl = roofMat("#8f97a8");
   b.add(quad(V(18.1, D0 + 8.8, 57), V(18.1, D0 + 8.8, 80.4), V(24, D0 + 13.5, 80.4), V(24, D0 + 13.5, 57), 6, 2), sl);
   b.add(quad(V(29.9, D0 + 8.8, 80.4), V(29.9, D0 + 8.8, 57), V(24, D0 + 13.5, 57), V(24, D0 + 13.5, 80.4), 6, 2), sl);
   b.add(tri(V(18.5, D0 + 9, 80), V(29.5, D0 + 9, 80), V(24, D0 + 13.5, 80)), st);
-  b.add(boxGeo(V(21.4, D0, 51.6), V(26.6, D0 + 19, 57), 4), st);
-  b.add(boxGeo(V(21.1, D0 + 18.6, 51.3), V(26.9, D0 + 19.4, 57.3), 4), st);
-  const spire = new THREE.ConeGeometry(4.0, 13, 4, 1);
+  b.add(boxGeo(V(21.4, D0, 51.6), V(26.6, D0 + 26, 57), 4), st); // tower shaft, raised
+  b.add(boxGeo(V(21.1, D0 + 18.6, 51.3), V(26.9, D0 + 19.4, 57.3), 4), st); // string course (old cornice)
+  b.add(boxGeo(V(21.1, D0 + 25.6, 51.3), V(26.9, D0 + 26.4, 57.3), 4), st); // cornice under the belfry
+  const spire = new THREE.ConeGeometry(4.0, 10, 4, 1);
   spire.rotateY(Math.PI / 4);
-  b.add(spire, sl, new THREE.Matrix4().makeTranslation(24, D0 + 19.4 + 6.5, 54.3));
+  b.add(spire, sl, new THREE.Matrix4().makeTranslation(24, D0 + 31.0 + 5, 54.3));
   b.add(tri(V(29.5, D0 + 9, 57), V(18.5, D0 + 9, 57), V(24, D0 + 13.5, 57)), st);
-  b.add(quad(V(25.1, D0 + 12.4, 51.55), V(22.9, D0 + 12.4, 51.55), V(22.9, D0 + 14.6, 51.55), V(25.1, D0 + 14.6, 51.55)), lam("clock", () => ({ map: clockTex(), alphaTest: 0.5 })));
+  // four clock faces (3.4 m) at D0+19.8..23.2, one per side — the south face looks onto the square
+  const clockM = lam("clock", () => ({ map: clockTex(), alphaTest: 0.5 }));
+  b.add(quad(V(25.7, D0 + 19.8, 51.55), V(22.3, D0 + 19.8, 51.55), V(22.3, D0 + 23.2, 51.55), V(25.7, D0 + 23.2, 51.55)), clockM);
+  b.add(quad(V(22.3, D0 + 19.8, 57.05), V(25.7, D0 + 19.8, 57.05), V(25.7, D0 + 23.2, 57.05), V(22.3, D0 + 23.2, 57.05)), clockM);
+  b.add(quad(V(21.35, D0 + 19.8, 52.6), V(21.35, D0 + 19.8, 56.0), V(21.35, D0 + 23.2, 56.0), V(21.35, D0 + 23.2, 52.6)), clockM);
+  b.add(quad(V(26.65, D0 + 19.8, 56.0), V(26.65, D0 + 19.8, 52.6), V(26.65, D0 + 23.2, 52.6), V(26.65, D0 + 23.2, 56.0)), clockM);
+  // open belfry (D0+26.4..30.4): four corner posts + top slab, the Great Bell hanging inside, visible from all sides
+  for (const [px0, pz0] of [[22.0, 52.2], [25.2, 52.2], [22.0, 55.6], [25.2, 55.6]] as const)
+    b.add(boxGeo(V(px0, D0 + 26.4, pz0), V(px0 + 0.8, D0 + 30.4, pz0 + 0.8), 4), st);
+  b.add(boxGeo(V(21.6, D0 + 30.4, 51.8), V(26.4, D0 + 31.0, 56.8), 4), st);
+  b.add(boxGeo(V(22.5, D0 + 30.0, 54.0), V(25.5, D0 + 30.4, 54.6), 2), lam("bellbeam", () => ({ color: "#3d414c" })));
+  const bronze = twoTone(new THREE.MeshPhongMaterial({ color: "#8a6d3b", specular: "#d8c08a", shininess: 40 }), 0.15);
+  const bellPts = [[0.0, 1.8], [0.15, 1.78], [0.5, 1.6], [0.75, 1.25], [0.95, 0.9], [1.1, 0.5], [1.25, 0.15], [1.25, 0.0]]
+    .map(([x, y]) => new THREE.Vector2(x, y));
+  const bellGeo = new THREE.LatheGeometry(bellPts, 20);
+  b.add(bellGeo, bronze, new THREE.Matrix4().makeTranslation(24, D0 + 28.4, 54.3));
+  // the crack: a thin dark slab, slightly tilted, tangent to the bell's south face (the real bell still bears it)
+  const crackGeo = new THREE.BoxGeometry(0.05, 1.1, 0.03);
+  const crackM = new THREE.Matrix4().makeRotationZ(0.12).setPosition(24, D0 + 29.0, 55.32);
+  b.add(crackGeo, lam("bellcrack", () => ({ color: "#1d1a22" })), crackM);
   // mill (near bank) + chimneys with smoke handled in the world
   const mill = lam("mill", () => ({ map: facadeHD("mill", 30, 13, { wall: "#b5543c", shutter: "#3b3f52", brick: true }) }));
   const millS = lam("mills", () => ({ map: facadeHD("mills", 12, 13, { wall: "#b5543c", shutter: "#3b3f52", brick: true }) }));
