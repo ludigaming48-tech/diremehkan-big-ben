@@ -138,21 +138,34 @@ export const snapEnd = (snap: number): V3 => {
 const S1a = (f: number) => dolly([8, D0 + 3, 18], [24, D0 + 14, 54], pushK(f, 0, 0.002), { fov: 48 });
 const S1b = (f: number) => dolly([14, D0 + 6, 30], [24, D0 + 20, 54], pushK(f, 90, 0.002), { fov: 44 });
 // shot 2 (kesalahan dunia, square): crowd MS with the tower behind -> push toward the tower base
-const S2a = (f: number) => dolly([2, D0 + 2, 38], [10, D0 + 4, 52], pushK(f, 177, 0.002), { fov: 42 });
-const S2b = (f: number) => dolly([4, D0 + 2, 42], [14, D0 + 8, 54], pushK(f, 240, 0.002), { fov: 40 });
+// FIX (full-run QA 2026-12-02): the first S2a aimed at [10,10,52] while the crowd stood at x -5..5.5 and the
+// tower at x24 — both ~30 deg off the 9:16 lens axis, so f250 showed only the Abbey nave. The crowd now
+// stands at the tower base (x 11.5..19.5, cast.ts) and both S2 keys shoot from the bridge corridor
+// (x 0..4, the gap in the riverfront row) across the Thames, tower + crowd in one frame.
+const S2a = (f: number) => dolly([0, D0 + 5, 20], [17, D0 + 8, 53], pushK(f, 177, 0.0016), { fov: 48 });
+const S2b = (f: number) => dolly([4, D0 + 3, 32], [18, D0 + 6, 53], pushK(f, 240, 0.002), { fov: 44 });
 // shot 3 (bukan menara): low-angle up the tower -> belfry CU (the bell) -> wide, tourists pointing
 const S3a = (f: number) => dolly([16, D0 + 2, 44], [24, D0 + 24, 54], pushK(f, 307, 0.002), { fov: 44 });
-const S3b = (f: number) => dolly([18, D0 + 20, 46], [24, D0 + 28, 54], pushK(f, 450, 0.002), { fov: 36 });
+// FIX (QA): the first S3b sat 13 m from the bell on the corner diagonal ([18,26,46]) — the shaft wall filled
+// the lower 2/3 and the corner post hid the bell (f450: bell a dark sliver). Due south, 16 m out, the lens
+// looks straight through the open south face: bell + crack centred, posts at the frame edges.
+const S3b = (f: number) => dolly([24, D0 + 22, 38], [24, D0 + 28.4, 54.3], pushK(f, 450, 0.001), { fov: 40 });
 const S3c = (f: number) => dolly([4, D0 + 3, 36], [20, D0 + 12, 54], pushK(f, 537, 0.002), { fov: 46 });
 // shot 4 (Elizabeth Tower): high crane wide over square + tower -> clock push on "Elizabeth Tower" -> tighter on "2012"
 const S4a = (f: number) => dolly([-6, D0 + 10, 30], [22, D0 + 10, 55], pushK(f, 590, 0.0016), { fov: 46 });
 const S4b = (f: number) => dolly([2, D0 + 8, 38], [24, D0 + 18, 54], pushK(f, 674, 0.002), { fov: 42 });
 const S4c = (f: number) => zoom([8, D0 + 12, 42], [24, D0 + 21.5, 54], 40, pushK(f, 741, 0.002));
 // shot 5 (Menara Jam): clock-face CU
-const S5a = (f: number) => dolly([20, D0 + 18, 44], [24, D0 + 21.5, 54], pushK(f, 858, 0.002), { fov: 34 });
+// FIX (QA): the first S5a aimed at the tower centre [24,27.5,54.3] from the south-west ([20,24,44]) — 4 m
+// behind the face plane and off its axis, so f900 showed the 3.4 m face huge, cropped and off-centre.
+// Due south, aimed at the south face quad itself (z 51.55), the face sits centred at ~40% frame height.
+const S5a = (f: number) => dolly([24, D0 + 21.5, 38], [24, D0 + 21.5, 51.55], pushK(f, 858, 0.001), { fov: 40 });
 // shot 6 (retak #1, golden): workers at the tower base -> belfry CU, cut on "retak" (t 38.62, f 1159)
-const S6a = (f: number) => dolly([14, D0 + 2, 44], [24, D0 + 6, 54], pushK(f, 951, 0.002), { fov: 42 });
-const S6b = (f: number) => dolly([18, D0 + 20, 46], [24, D0 + 28, 54], pushK(f, 1145, 0.002), { fov: 36 });
+// FIX (QA): the first S6a sat 14 m from the base aiming 6 m up the shaft — the 8 m shaft is wider than a
+// 9:16 frame at that distance, so f951/f1000/f1050 were 100% wall and the workers only a head sliver.
+// From the bridge corridor the workers (base, x 16..27) + shaft both fit; S6b is the due-south belfry CU.
+const S6a = (f: number) => dolly([2, D0 + 2, 34], [20, D0 + 4, 52], pushK(f, 951, 0.0016), { fov: 48 });
+const S6b = (f: number) => dolly([24, D0 + 22, 38], [24, D0 + 28.4, 54.3], pushK(f, 1145, 0.001), { fov: 40 });
 // shot 7 (night, silent tower): night wide, slow push -> closer on "diperbaiki" (t 46.76, f 1403)
 const S7a = (f: number) => dolly([0, D0 + 4, 34], [24, D0 + 16, 54], pushK(f, 1182, 0.0016), { fov: 46 });
 const S7b = (f: number) => dolly([8, D0 + 8, 40], [24, D0 + 20, 54], pushK(f, 1403, 0.002), { fov: 42 });
@@ -160,9 +173,14 @@ const S7b = (f: number) => dolly([8, D0 + 8, 40], [24, D0 + 20, 54], pushK(f, 14
 const S8a = (f: number) => dolly([0, D0 + 2, 40], [6, D0 + 2, 50], pushK(f, 1432, 0.002), { fov: 40 });
 const S8b = (f: number) => dolly([2, D0 + 1.9, 45], [4, D0 + 1.7, 49.5], pushK(f, 1555, 0.0025), { fov: 34 });
 // shot 9 (berfoto): from behind the tourist toward the tower
-const S9a = (f: number) => dolly([-2, D0 + 2, 42], [20, D0 + 12, 54], pushK(f, 1669, 0.002), { fov: 44 });
+// FIX (QA): the first S9a aimed at [20,18,54] while the photographers stood at x -1..5 — ~40 deg off-axis,
+// so f1700/f1720 showed only the tower and the flash fired off-frame. The trio now stands on-axis in the
+// foreground (cast.ts: kid [10,47] holds the camera, flash at his position) with the tower behind.
+const S9a = (f: number) => dolly([2, D0 + 2, 38], [16, D0 + 8, 53], pushK(f, 1669, 0.002), { fov: 46 });
 // shot 10 (twist, golden finale): high crane wide -> push toward the clock on "suara" (t 61.52, f 1846)
-const S10a = (f: number) => dolly([-2, D0 + 12, 28], [24, D0 + 12, 56], pushK(f, 1761, 0.0016), { fov: 46 });
+// FIX (QA): the first S10a ([-2,18,28] look [24,18,56]) cropped the spire and put the finale crowd below
+// the frame bottom (f1800). From 52 m out over the river, look at mid-tower: spire + crowd + clock fit.
+const S10a = (f: number) => dolly([-2, D0 + 14, 6], [24, D0 + 20, 56], pushK(f, 1761, 0.0016), { fov: 48 });
 const S10b = (f: number) => dolly([4, D0 + 8, 34], [24, D0 + 18, 55], pushK(f, 1846, 0.002), { fov: 42 });
 
 const CAMS: Record<number, Key[]> = {
@@ -239,7 +257,7 @@ export const DOF: Dof[] = [
   { f: 0, cInf: 0 }, // hook wide (establishing)
   { f: 90, dur: 30, cInf: 8, focus: clockAt() }, // push toward the clock
   { f: 177, cInf: 0 }, // square wide
-  { f: 240, dur: 24, cInf: 10, focus: eyesAt(10, 52) }, // crowd MS
+  { f: 240, dur: 24, cInf: 10, focus: eyesAt(16, 50.5) }, // crowd MS (crowd moved to the tower base, QA fix)
   { f: 307, cInf: 0 }, // low-angle tower wide
   { f: 450, cInf: 12, focus: belfryAt() }, // belfry CU: the bell sharp
   { f: 537, cInf: 0 }, // wide again

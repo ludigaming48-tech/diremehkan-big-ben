@@ -483,10 +483,12 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
     stand(cam, t, out, FOLK_W(1), 16, 49, "grin");
     stand(cam, t, out, { i: 3, o: KID, okey: "kid" }, 13, 49.5, "grin", 0.72);
   } else if (id === 2) { // KESALAHAN DUNIA: square crowd, puzzled — the guide shakes his head (stern)
-    stand(cam, t, out, GUIDE, 2, 50, t >= 7.08 ? "shock" : "neutral");
-    stand(cam, t, out, FOLK_W(2), -2.5, 51, "nervous");
-    stand(cam, t, out, FOLK_W(3), 5.5, 50.5, "nervous");
-    stand(cam, t, out, FOLK_W(4), -5, 49.5, "stern");
+    // FIX (QA): the crowd stood at x -5..5.5, ~30 deg off the S2 lens axis (f250: Abbey only). Moved to the
+    // tower base, on the S2a/S2b axis, so the puzzled crowd + tower share the frame.
+    stand(cam, t, out, GUIDE, 14, 50.5, t >= 7.08 ? "shock" : "neutral");
+    stand(cam, t, out, FOLK_W(2), 17, 51, "nervous");
+    stand(cam, t, out, FOLK_W(3), 11.5, 50, "nervous");
+    stand(cam, t, out, FOLK_W(4), 19.5, 49.5, "stern");
   } else if (id === 3) { // BUKAN MENARA: workers at the tower base point up at the belfry; gold burst on "14"
     stand(cam, t, out, WORK(0), 18, 52.5, "neutral");
     stand(cam, t, out, WORK(1), 21, 53.5, "neutral");
@@ -528,12 +530,14 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
     stand(cam, t, out, FOLK_W(5), 7.5, 50.5, "nervous");
     stand(cam, t, out, FOLK_W(1), -3, 51, "nervous");
   } else if (id === 9) { // BERFOTO: a tourist photographs the tower — camera flash on "berfoto" (t 56.94-57.38)
-    stand(cam, t, out, { i: 3, o: KID, okey: "kid" }, 2, 50, "grin", 0.72);
-    stand(cam, t, out, FOLK_W(2), -1, 51, "laugh");
-    stand(cam, t, out, GUIDE, 5, 49.5, "smile");
+    // FIX (QA): the trio stood at x -1..5, ~40 deg off the S9 lens axis (f1700/f1720: tower only, flash
+    // off-frame). Moved on-axis in the foreground; the kid holds the camera, flash at his position.
+    stand(cam, t, out, { i: 3, o: KID, okey: "kid" }, 10, 47, "grin", 0.72);
+    stand(cam, t, out, FOLK_W(2), 9, 48.5, "laugh");
+    stand(cam, t, out, GUIDE, 13, 47.5, "smile");
     if (t >= 56.94 && t < 57.38) {
       const u = q((t - 56.94) / 0.44, 30);
-      out.fx.push({ key: `flash${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: 2, y: D0 + 1.8, z: 50, w: 1.1, h: 1.1 });
+      out.fx.push({ key: `flash${u}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, u), x: 10, y: D0 + 1.8, z: 47, w: 1.1, h: 1.1 });
     }
   } else if (id === 10) { // TWIST: golden finale — everyone looks up laughing; rings spread from the belfry on "suara"
     stand(cam, t, out, GUIDE, 2, 50, "laugh");
